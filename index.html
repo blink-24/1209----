@@ -281,6 +281,54 @@
     <!-- ------------------------------------------------------------------- -->
     <section id="panel-tab-2" class="fade-in space-y-8">
 
+      <!-- [추가] 학생 식별 코드 및 전송 대기함 패널 (1차 안전망) -->
+      <div class="bg-white/95 rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="flex-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">
+              학습 기록 저장 준비 (1차 안전망)
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+              학생 식별 코드 입력
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              실명 대신 교사가 안내한 식별 코드(예: <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">20105</code> 또는 <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">STU-01</code>)를 입력해 주세요.
+              문항을 고를 때마다 서버로 보내지 않고, <strong>제출 버튼</strong>을 누를 때 10문항 응답을 한 번에 전송합니다.
+            </p>
+          </div>
+
+          <div class="w-full lg:w-72 shrink-0">
+            <label for="student-code-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              학생 식별 코드 (필수)
+            </label>
+            <input
+              id="student-code-input"
+              type="text"
+              maxlength="40"
+              placeholder="예: 20105 또는 SAMPLE-01"
+              oninput="handleStudentCodeChange(this.value)"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <!-- 전송 대기함(전송 실패 시 미전송 항목 임시 보관 및 재전송) -->
+        <div id="pending-queue-panel" class="hidden mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs sm:text-sm text-amber-950">
+            <strong>미전송 기록 임시 보관 중:</strong> <span id="pending-queue-count">0</span>건이 아직 서버에 저장되지 않았습니다.
+            <span id="pending-queue-reason" class="block text-xs text-amber-900/85 mt-0.5"></span>
+          </div>
+          <button
+            id="retry-pending-btn"
+            type="button"
+            onclick="flushPendingQueue()"
+            class="px-4 py-2 rounded-full bg-amber-800 text-white text-xs sm:text-sm font-semibold hover:bg-amber-900 transition cursor-pointer shrink-0"
+          >
+            미전송 기록 다시 제출
+          </button>
+        </div>
+      </div>
+
       <!-- 2-A. 된소리되기 규칙 퀴즈 (10문항 × 10점 = 100점) -->
       <div class="bg-white/95 rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-slate-100">
@@ -292,7 +340,7 @@
               된소리되기 규칙 퀴즈 (총 10문항 · 문항당 10점)
             </h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1">
-              각 문항을 선택하면 즉시 정오답과 함께 틀린 문항의 <strong>힌트</strong>가 나타납니다.
+              각 문항을 선택하면 화면에서 즉시 정오답과 틀린 문항의 <strong>힌트</strong>가 나타납니다.
               <strong>90점 이상</strong>을 받으면 <strong>탭 1(국립국어원 해설)</strong>이 열립니다!
             </p>
           </div>
@@ -310,15 +358,19 @@
 
         <!-- 채점 및 결과 확인 바 -->
         <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div id="quiz-summary-box" class="text-sm text-slate-700">
-            10문항을 모두 풀고 <strong>채점하기</strong>를 누르거나, 문항별 즉시 피드백을 확인해 보세요.
+          <div id="quiz-summary-box" class="text-sm text-slate-700 space-y-1">
+            <div>10문항을 모두 고른 뒤 <strong>점수 확정 및 기록 제출</strong>을 눌러 주세요.</div>
+            <div id="quiz-server-status" class="text-xs text-slate-500">
+              서버 저장 상태: 아직 제출하지 않음
+            </div>
           </div>
           <button
+            id="submit-quiz-btn"
             type="button"
             onclick="gradeQuiz()"
-            class="px-6 py-3 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.99] transition shadow-sm cursor-pointer shrink-0"
+            class="px-6 py-3 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition shadow-sm cursor-pointer shrink-0"
           >
-            점수 확정 및 잠금 확인
+            점수 확정 및 기록 제출
           </button>
         </div>
       </div>
@@ -350,13 +402,14 @@
 
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <span id="reflection-saved-status" class="text-xs text-slate-500">
-              작성한 내용은 브라우저에 임시 저장됩니다.
+              서버 저장 상태: 아직 제출하지 않음
             </span>
             <button
+              id="submit-reflection-btn"
               type="submit"
-              class="px-5 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition cursor-pointer"
+              class="px-5 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
             >
-              성찰 내용 저장하기
+              성찰 내용 제출하기
             </button>
           </div>
         </form>
@@ -384,13 +437,11 @@
 
   <!-- ===================================================================== -->
   <!-- [5] JavaScript 로직 영역                                              -->
-  <!--     - 학습 활동/퀴즈/탭 잠금 제어와 데이터 기록 준비 로직을 분리 구성 -->
+  <!--     - 학습 활동/퀴즈/탭 잠금 제어와 스프레드시트 전송 안전망 분리   -->
   <!-- ===================================================================== -->
   <script>
     /**
      * [A] 퀴즈 문항 데이터 (총 10문항, 문항당 10점)
-     * 각 문항에는 정답 번호(answerIndex), 즉시 해설(explanation),
-     * 그리고 틀렸을 때 보여줄 친절한 힌트(hint)가 들어 있습니다.
      */
     const QUIZ_QUESTIONS = [
       {
@@ -529,62 +580,216 @@
     const POINTS_PER_QUESTION = 10;
 
     /**
-     * [B] 학습 앱 상태 관리 (메모리 상태)
-     * - activeTab: 현재 보이는 탭 (1 또는 2)
-     * - selections: 문항별 사용자가 고른 보기 인덱스 (null이면 미선택)
-     * - bestScore: 현재까지 얻은 최고 점수
-     * - attemptCount: 퀴즈 도전 횟수
-     * - reflectionText: 자기 성찰 입력값
+     * [B] Google Apps Script 웹 앱 주소 설정
+     * - 11~12단계에서 복사한 실제 웹 앱 URL(https://script.google.com/macros/s/.../exec)을
+     *   따옴표 안에 넣어 주세요.
+     * - 비어 있거나 예시 값이면 실제 서버 전송을 시도하지 않고 미전송 대기함에 보관합니다.
+     */
+    const APPS_SCRIPT_WEB_APP_URL = "";
+
+    const PENDING_STORAGE_KEY = "doensori_pending_submissions_v1";
+
+    /**
+     * [C] 학습 앱 상태 관리
      */
     const appState = {
       activeTab: 2,
+      studentCode: "",
       selections: Array(QUIZ_QUESTIONS.length).fill(null),
       bestScore: 0,
       attemptCount: 1,
-      reflectionText: ""
+      reflectionText: "",
+      isSubmittingQuiz: false,
+      isSubmittingReflection: false,
+      isFlushingQueue: false,
+      pendingQueue: []
     };
 
     /**
-     * [C] 데이터 기록 모듈 (향후 Google 스프레드시트 연동 대비용 분리 영역)
-     * - 현재 단계에서는 외부 서버/스프레드시트로 전송하지 않고,
-     *   향후 전송할 규격(payload)을 안전하게 생성하는 역할만 담당합니다.
-     * - 개인정보(이름, 연락처, 비밀번호 등)나 API 키는 포함하지 않습니다.
+     * [D] 데이터 전송 및 1차 안전망 모듈
+     * - 학생 화면 반응(정오답/힌트)과 서버 저장을 분리합니다.
+     * - 고유 제출 ID(submission_id)를 생성합니다.
+     * - 전송 실패 시 미전송 대기함(메모리 + 브라우저 저장소)에 임시 보관합니다.
+     * - 서버에서 실제 저장이 확인(HTTP 200 + JSON saved === true)되었을 때만 성공 처리합니다.
      */
-    const LearningDataRecorder = {
-      buildQuizPayload(score, details) {
-        return {
-          schemaVersion: "1.0",
-          subject: "화법과 언어",
-          topic: "된소리되기 규칙",
-          attemptCount: appState.attemptCount,
-          score: score,
-          maxScore: QUIZ_QUESTIONS.length * POINTS_PER_QUESTION,
-          passed90: score >= PASS_SCORE,
-          itemResults: details,
-          recordedAt: new Date().toISOString()
-        };
+    const SheetSyncManager = {
+      generateSubmissionId(prefix) {
+        const rand = Math.random().toString(36).slice(2, 8);
+        return `${prefix}-${Date.now()}-${rand}`;
       },
 
-      buildReflectionPayload(text) {
-        return {
-          schemaVersion: "1.0",
-          subject: "화법과 언어",
-          topic: "된소리되기 규칙",
-          reflectionText: text,
-          bestScore: appState.bestScore,
-          recordedAt: new Date().toISOString()
-        };
-      },
-
-      // 향후 스프레드시트 Web App URL 연결 시 이 메서드를 확장할 수 있습니다.
-      prepareForFutureSheetSync(payload) {
+      loadPendingQueue() {
         try {
-          return { ready: true, data: payload };
+          const raw = window.localStorage.getItem(PENDING_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
         } catch (err) {
-          return { ready: false, error: String(err) };
+          return [];
+        }
+      },
+
+      savePendingQueue() {
+        try {
+          window.localStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(appState.pendingQueue));
+        } catch (err) {
+          // 저장소 접근 제한 환경에서도 메모리 큐는 유지됩니다.
+        }
+        renderPendingQueuePanel();
+      },
+
+      enqueuePending(record, reasonText) {
+        const alreadyExists = appState.pendingQueue.some(
+          (item) => item.submission_id === record.submission_id
+        );
+        if (!alreadyExists) {
+          appState.pendingQueue.push({
+            ...record,
+            last_error: reasonText || "전송 대기 중"
+          });
+        } else {
+          appState.pendingQueue = appState.pendingQueue.map((item) =>
+            item.submission_id === record.submission_id
+              ? { ...item, last_error: reasonText || item.last_error }
+              : item
+          );
+        }
+        this.savePendingQueue();
+      },
+
+      removePending(submissionId) {
+        appState.pendingQueue = appState.pendingQueue.filter(
+          (item) => item.submission_id !== submissionId
+        );
+        this.savePendingQueue();
+      },
+
+      /**
+       * 실제 서버 전송 시도
+       * - no-cors를 사용하지 않아 응답 본문으로 실제 저장 여부를 검증합니다.
+       * - 웹 앱 URL이 미설정인 경우 전송하지 않고 미설정 안내를 반환합니다.
+       */
+      async sendToAppsScript(record) {
+        const url = (APPS_SCRIPT_WEB_APP_URL || "").trim();
+        if (!url || !url.startsWith("https://script.google.com/")) {
+          return {
+            confirmedSaved: false,
+            errorMessage: "웹 앱 URL이 아직 설정되지 않아(12단계 이전) 미전송 대기함에 보관했습니다."
+          };
+        }
+
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            // Apps Script 단순 POST 요청에서 프리플라이트 이슈를 줄이기 위해 text/plain 사용
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(record)
+          });
+
+          if (!response.ok) {
+            return {
+              confirmedSaved: false,
+              errorMessage: `서버 응답 상태 코드 오류(${response.status})`
+            };
+          }
+
+          const rawText = await response.text();
+          let data = null;
+          try {
+            data = JSON.parse(rawText);
+          } catch (parseErr) {
+            return {
+              confirmedSaved: false,
+              errorMessage: "서버 응답 형식을 확인할 수 없어 저장 완료로 처리하지 않았습니다."
+            };
+          }
+
+          if (data && data.saved === true) {
+            return {
+              confirmedSaved: true,
+              duplicate: Boolean(data.duplicate),
+              message: data.message || "스프레드시트 저장 확인 완료"
+            };
+          }
+
+          return {
+            confirmedSaved: false,
+            errorMessage: (data && data.error) || "서버에서 저장 완료를 확인하지 못했습니다."
+          };
+        } catch (netErr) {
+          return {
+            confirmedSaved: false,
+            errorMessage: `네트워크/연결 오류: ${netErr.message}`
+          };
         }
       }
     };
+
+    function handleStudentCodeChange(val) {
+      appState.studentCode = val.trim();
+    }
+
+    function ensureStudentCode() {
+      const inputEl = document.getElementById("student-code-input");
+      const code = (inputEl ? inputEl.value : appState.studentCode).trim();
+      appState.studentCode = code;
+      if (!code) {
+        showToast("제출하기 전에 '학생 식별 코드'(예: 20105 또는 SAMPLE-01)를 입력해 주세요.", "error");
+        if (inputEl) inputEl.focus();
+        return null;
+      }
+      return code;
+    }
+
+    function renderPendingQueuePanel() {
+      const panel = document.getElementById("pending-queue-panel");
+      const countEl = document.getElementById("pending-queue-count");
+      const reasonEl = document.getElementById("pending-queue-reason");
+      if (!panel || !countEl || !reasonEl) return;
+
+      if (appState.pendingQueue.length === 0) {
+        panel.classList.add("hidden");
+        return;
+      }
+
+      panel.classList.remove("hidden");
+      countEl.textContent = String(appState.pendingQueue.length);
+      const latest = appState.pendingQueue[appState.pendingQueue.length - 1];
+      reasonEl.textContent = latest && latest.last_error ? `사유: ${latest.last_error}` : "";
+    }
+
+    async function flushPendingQueue() {
+      if (appState.isFlushingQueue || appState.pendingQueue.length === 0) return;
+      appState.isFlushingQueue = true;
+
+      const btn = document.getElementById("retry-pending-btn");
+      if (btn) btn.disabled = true;
+
+      const snapshot = [...appState.pendingQueue];
+      let successCount = 0;
+
+      for (const item of snapshot) {
+        const result = await SheetSyncManager.sendToAppsScript(item);
+        if (result.confirmedSaved) {
+          SheetSyncManager.removePending(item.submission_id);
+          successCount += 1;
+        } else {
+          SheetSyncManager.enqueuePending(item, result.errorMessage);
+        }
+      }
+
+      appState.isFlushingQueue = false;
+      if (btn) btn.disabled = false;
+      renderPendingQueuePanel();
+
+      if (successCount > 0 && appState.pendingQueue.length === 0) {
+        showToast(`대기 중이던 ${successCount}건의 기록이 스프레드시트에 모두 저장되었습니다.`, "success");
+      } else if (successCount > 0) {
+        showToast(`${successCount}건 저장 완료, 남은 ${appState.pendingQueue.length}건은 다시 시도해 주세요.`, "info");
+      } else {
+        showToast("아직 저장이 확인되지 않았습니다. 웹 앱 URL과 네트워크 상태를 확인해 주세요.", "error");
+      }
+    }
 
     /**
      * 현재 선택한 답안들을 기준으로 점수를 계산합니다.
@@ -603,7 +808,7 @@
 
         details.push({
           questionId: q.id,
-          selectedIndex: chosen,
+          selectedOption: isAnswered ? chosen + 1 : null,
           isCorrect: isCorrect
         });
       });
@@ -611,16 +816,10 @@
       return { score, answered, details };
     }
 
-    /**
-     * 탭 1 잠금 여부(90점 이상 달성 여부)를 확인합니다.
-     */
     function isTab1Unlocked() {
       return appState.bestScore >= PASS_SCORE;
     }
 
-    /**
-     * 상단 안내 배너(토스트)를 표시합니다.
-     */
     function showToast(message, variant = "info") {
       const toast = document.getElementById("status-toast");
       const inner = document.getElementById("status-toast-inner");
@@ -644,10 +843,6 @@
       document.getElementById("status-toast").classList.add("hidden");
     }
 
-    /**
-     * 탭 버튼 클릭 시 호출되는 함수입니다.
-     * 탭 1은 90점 이상일 때만 진입할 수 있습니다.
-     */
     function handleTabClick(tabNumber) {
       if (tabNumber === 1 && !isTab1Unlocked()) {
         const { score } = calculateScore();
@@ -661,9 +856,6 @@
       switchTab(tabNumber);
     }
 
-    /**
-     * 실제 탭 화면을 전환하고 탭 버튼 스타일을 갱신합니다.
-     */
     function switchTab(tabNumber) {
       if (tabNumber === 1 && !isTab1Unlocked()) {
         return;
@@ -679,7 +871,6 @@
       const unlocked = isTab1Unlocked();
       lockIcon.textContent = unlocked ? "📖" : "🔒";
 
-      // 탭 1 버튼 스타일
       if (tabNumber === 1) {
         btn1.className = "group inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all border bg-slate-900 text-white border-slate-900 shadow-sm cursor-pointer";
       } else if (unlocked) {
@@ -688,7 +879,6 @@
         btn1.className = "group inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all border bg-slate-100/90 text-slate-400 border-slate-200 cursor-not-allowed";
       }
 
-      // 탭 2 버튼 스타일
       if (tabNumber === 2) {
         btn2.className = "inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all border bg-slate-900 text-white border-slate-900 shadow-sm cursor-pointer";
       } else {
@@ -706,9 +896,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /**
-     * 상단 최고 점수 및 잠금 해제 배지를 업데이트합니다.
-     */
     function updateStatusBadges() {
       const bestBadge = document.getElementById("best-score-badge");
       const unlockBadge = document.getElementById("unlock-status-badge");
@@ -728,8 +915,7 @@
     }
 
     /**
-     * 10문항 퀴즈 화면을 렌더링합니다.
-     * 각 문항에서 정답을 고르면 정답 해설을, 오답을 고르면 힌트와 오답 안내를 즉시 표시합니다.
+     * 10문항 퀴즈 화면 렌더링 (문항 선택 시 즉시 정오답/힌트 반응, 서버 전송은 제출 시 일괄 처리)
      */
     function renderQuiz() {
       const container = document.getElementById("quiz-container");
@@ -753,7 +939,6 @@
               : "bg-amber-50/40 border-amber-200"
         );
 
-        // 문항 헤더
         const header = document.createElement("div");
         header.className = "flex items-start justify-between gap-3";
         header.innerHTML = `
@@ -777,7 +962,6 @@
         `;
         card.appendChild(header);
 
-        // 선택지 목록
         const optionsList = document.createElement("div");
         optionsList.className = "mt-3.5 space-y-2";
 
@@ -820,7 +1004,6 @@
 
         card.appendChild(optionsList);
 
-        // 선택 후 피드백 영역 (정답 시 해설, 오답 시 힌트 제공)
         if (hasChosen) {
           const feedback = document.createElement("div");
           if (isCorrect) {
@@ -841,63 +1024,111 @@
     }
 
     /**
-     * '점수 확정 및 잠금 확인' 버튼 동작
+     * '점수 확정 및 기록 제출' 버튼 동작
+     * - 10문항 일괄 응답을 한 번에 구성해 전송합니다.
+     * - 중복 클릭 방지(isSubmittingQuiz)를 적용합니다.
+     * - 서버에서 실제 저장이 확인되었을 때만 '저장 완료'로 표시합니다.
      */
-    function gradeQuiz() {
+    async function gradeQuiz() {
+      if (appState.isSubmittingQuiz) return;
+
+      const studentCode = ensureStudentCode();
+      if (!studentCode) return;
+
       const { score, answered, details } = calculateScore();
 
       if (answered < QUIZ_QUESTIONS.length) {
         showToast(
-          `아직 풀지 않은 문항이 ${QUIZ_QUESTIONS.length - answered}개 있습니다. 10문항을 모두 선택한 뒤 확인해 주세요.`,
+          `아직 풀지 않은 문항이 ${QUIZ_QUESTIONS.length - answered}개 있습니다. 10문항을 모두 선택한 뒤 제출해 주세요.`,
           "error"
         );
         return;
       }
 
+      appState.isSubmittingQuiz = true;
+      const submitBtn = document.getElementById("submit-quiz-btn");
+      if (submitBtn) submitBtn.disabled = true;
+
       if (score > appState.bestScore) {
         appState.bestScore = score;
       }
-
-      // 향후 스프레드시트 연결을 위한 데이터 구조 생성 (외부 전송 없음)
-      const payload = LearningDataRecorder.buildQuizPayload(score, details);
-      LearningDataRecorder.prepareForFutureSheetSync(payload);
 
       updateStatusBadges();
       switchTab(appState.activeTab);
 
       const summaryBox = document.getElementById("quiz-summary-box");
+      const serverStatusEl = document.getElementById("quiz-server-status");
 
       if (score >= PASS_SCORE) {
-        summaryBox.innerHTML = `
+        summaryBox.firstElementChild.innerHTML = `
           <span class="font-bold text-emerald-700">축하합니다! ${score}점</span>으로 90점 기준을 넘겼습니다.
           이제 상단의 <strong>탭 1 · 국립국어원 해설</strong>을 클릭해 읽어 보세요!
         `;
-        showToast(
-          `${score}점 달성! 탭 1(국립국어원 된소리되기 해설) 잠금이 해제되었습니다.`,
-          "success"
-        );
       } else {
-        summaryBox.innerHTML = `
+        summaryBox.firstElementChild.innerHTML = `
           현재 점수는 <span class="font-bold text-amber-700">${score}점</span>입니다.
           <strong>90점 이상</strong>이 되어야 탭 1이 열립니다. 틀린 문항의 힌트를 참고하거나 우측 하단 <strong>다시 도전</strong>을 눌러 보세요.
         `;
+      }
+
+      const responseSummary = details
+        .map((d) => `Q${d.questionId}:${d.selectedOption}(${d.isCorrect ? "O" : "X"})`)
+        .join(", ");
+
+      const record = {
+        student_code: studentCode,
+        activity_name: "quiz_submission",
+        student_response: responseSummary,
+        activity_result: `${score}점 / 100점 (도전 ${appState.attemptCount}회차, 90점통과:${score >= PASS_SCORE ? "Y" : "N"})`,
+        submitted_at: new Date().toISOString(),
+        submission_id: SheetSyncManager.generateSubmissionId("quiz")
+      };
+
+      if (serverStatusEl) {
+        serverStatusEl.textContent = "서버 저장 상태: 저장 확인 중...";
+        serverStatusEl.className = "text-xs font-medium text-blue-700";
+      }
+
+      const syncResult = await SheetSyncManager.sendToAppsScript(record);
+
+      appState.isSubmittingQuiz = false;
+      if (submitBtn) submitBtn.disabled = false;
+
+      if (syncResult.confirmedSaved) {
+        SheetSyncManager.removePending(record.submission_id);
+        if (serverStatusEl) {
+          serverStatusEl.textContent = `서버 저장 상태: 저장 완료 (제출 ID: ${record.submission_id})`;
+          serverStatusEl.className = "text-xs font-semibold text-emerald-700";
+        }
         showToast(
-          `${score}점입니다. 90점 이상을 달성하면 탭 1이 열립니다. 오답의 힌트를 확인해 보세요!`,
-          "info"
+          `${score}점 반영 및 스프레드시트 저장 확인 완료!${score >= PASS_SCORE ? " 탭 1 잠금도 해제되었습니다." : ""}`,
+          "success"
+        );
+      } else {
+        SheetSyncManager.enqueuePending(record, syncResult.errorMessage);
+        if (serverStatusEl) {
+          serverStatusEl.textContent = `서버 저장 상태: 미저장(대기함 보관 중) — ${syncResult.errorMessage}`;
+          serverStatusEl.className = "text-xs font-semibold text-amber-800";
+        }
+        showToast(
+          `화면 채점은 완료되었으나 서버 저장이 확인되지 않아 미전송 대기함에 보관했습니다. (${syncResult.errorMessage})`,
+          "error"
         );
       }
     }
 
     /**
      * 우측 하단 '다시 도전' 버튼 동작
-     * 첫 화면으로 돌아가지 않고, 현재 위치에서 퀴즈 답안과 점수 표시만 초기화하여 다시 풀게 합니다.
      */
     function retryQuizInPlace() {
       appState.selections = Array(QUIZ_QUESTIONS.length).fill(null);
       appState.attemptCount += 1;
 
-      document.getElementById("quiz-summary-box").innerHTML =
-        `도전 ${appState.attemptCount}회차를 시작했습니다. 10문항을 다시 풀어 보세요! (최고 점수: <strong>${appState.bestScore}점</strong>)`;
+      const summaryBox = document.getElementById("quiz-summary-box");
+      if (summaryBox && summaryBox.firstElementChild) {
+        summaryBox.firstElementChild.innerHTML =
+          `도전 ${appState.attemptCount}회차를 시작했습니다. 10문항을 다시 풀어 보세요! (최고 점수: <strong>${appState.bestScore}점</strong>)`;
+      }
 
       renderQuiz();
       showToast(
@@ -907,12 +1138,18 @@
     }
 
     /**
-     * 자기 성찰 및 감상 저장 처리
+     * 자기 성찰 및 감상 제출 처리 (중복 클릭 방지 + 실제 저장 확인)
      */
-    function handleReflectionSubmit(event) {
+    async function handleReflectionSubmit(event) {
       event.preventDefault();
+      if (appState.isSubmittingReflection) return;
+
+      const studentCode = ensureStudentCode();
+      if (!studentCode) return;
+
       const inputEl = document.getElementById("reflection-input");
       const statusEl = document.getElementById("reflection-saved-status");
+      const submitBtn = document.getElementById("submit-reflection-btn");
       const text = inputEl.value.trim();
 
       if (!text) {
@@ -920,13 +1157,41 @@
         return;
       }
 
+      appState.isSubmittingReflection = true;
+      if (submitBtn) submitBtn.disabled = true;
       appState.reflectionText = text;
-      const payload = LearningDataRecorder.buildReflectionPayload(text);
-      LearningDataRecorder.prepareForFutureSheetSync(payload);
 
-      statusEl.textContent = "저장 완료 (현재 브라우저 화면에 기록됨 · 외부 전송 없음)";
-      statusEl.className = "text-xs font-semibold text-emerald-700";
-      showToast("자기 성찰 및 감상 내용이 저장되었습니다.", "success");
+      const record = {
+        student_code: studentCode,
+        activity_name: "reflection_submission",
+        student_response: text,
+        activity_result: `최고점수 ${appState.bestScore}점 (글자수 ${text.length}자)`,
+        submitted_at: new Date().toISOString(),
+        submission_id: SheetSyncManager.generateSubmissionId("refl")
+      };
+
+      statusEl.textContent = "서버 저장 상태: 저장 확인 중...";
+      statusEl.className = "text-xs font-medium text-blue-700";
+
+      const syncResult = await SheetSyncManager.sendToAppsScript(record);
+
+      appState.isSubmittingReflection = false;
+      if (submitBtn) submitBtn.disabled = false;
+
+      if (syncResult.confirmedSaved) {
+        SheetSyncManager.removePending(record.submission_id);
+        statusEl.textContent = `서버 저장 상태: 저장 완료 (제출 ID: ${record.submission_id})`;
+        statusEl.className = "text-xs font-semibold text-emerald-700";
+        showToast("자기 성찰 및 감상이 스프레드시트에 저장되었습니다.", "success");
+      } else {
+        SheetSyncManager.enqueuePending(record, syncResult.errorMessage);
+        statusEl.textContent = `서버 저장 상태: 미저장(대기함 보관 중) — ${syncResult.errorMessage}`;
+        statusEl.className = "text-xs font-semibold text-amber-800";
+        showToast(
+          `서버 저장이 확인되지 않아 미전송 대기함에 보관했습니다. (${syncResult.errorMessage})`,
+          "error"
+        );
+      }
     }
 
     /**
@@ -934,6 +1199,8 @@
      */
     window.addEventListener("DOMContentLoaded", () => {
       try {
+        appState.pendingQueue = SheetSyncManager.loadPendingQueue();
+        renderPendingQueuePanel();
         updateStatusBadges();
         switchTab(2);
         renderQuiz();
