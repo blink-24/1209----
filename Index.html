@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- 반응형 웹(모바일·태블릿·PC 화면 자동 맞춤)을 위한 필수 설정입니다. -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화법과 언어 | 된소리되기 규칙 탐구</title>
+
+  <!-- Google Fonts: Inter 및 한국어 가독성을 위한 Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS: 화면 배치와 여백, 둥근 모서리 등을 쉽게 꾸미기 위한 도구입니다. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans KR"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 첨부 이미지에서 영감을 받은 밝고 부드러운 그라데이션 배경 */
+    .hero-soft-gradient {
+      background:
+        radial-gradient(circle at 78% 55%, rgba(191, 219, 254, 0.52) 0%, rgba(224, 231, 255, 0.25) 38%, rgba(255, 255, 255, 0) 68%),
+        radial-gradient(circle at 18% 18%, rgba(239, 246, 255, 0.85) 0%, rgba(255, 255, 255, 0) 55%),
+        linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    /* 부드러운 화면 전환 효과 */
+    .fade-in {
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen hero-soft-gradient text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ===================================================================== -->
+  <!-- [1] 상단 헤더 및 탭 내비게이션 영역                                    -->
+  <!--     - 탭1: 국립국어원 해설 소개 (90점 이상 달성 전까지 잠금 상태)     -->
+  <!--     - 탭2: 된소리되기 퀴즈(10문항) + 자기 성찰 및 감상               -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- 교과 및 주제 표시 -->
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
+          고2 화법과 언어
+        </span>
+        <span class="text-sm sm:text-base font-bold text-slate-800 tracking-tight">
+          된소리되기 규칙 탐구
+        </span>
+      </div>
+
+      <!-- 탭 전환 버튼(탭1 / 탭2) -->
+      <nav aria-label="학습 탭 메뉴" class="flex items-center gap-2">
+        <!-- 탭 1: 90점 미만일 때 잠금 처리 -->
+        <button
+          id="tab-btn-1"
+          type="button"
+          onclick="handleTabClick(1)"
+          class="group inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all border cursor-pointer"
+        >
+          <span id="tab1-lock-icon" class="text-xs" aria-hidden="true">🔒</span>
+          <span>탭 1 · 국립국어원 해설</span>
+        </button>
+
+        <!-- 탭 2: 퀴즈 및 자기 성찰 -->
+        <button
+          id="tab-btn-2"
+          type="button"
+          onclick="handleTabClick(2)"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all border cursor-pointer"
+        >
+          <span aria-hidden="true">✍️</span>
+          <span>탭 2 · 퀴즈 &amp; 자기 성찰</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- [2] 상단 안내 배너(첫 화면 히어로 스타일 반영)                        -->
+  <!-- ===================================================================== -->
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-4 text-center fade-in">
+    <p class="text-xs sm:text-sm font-medium text-blue-600 mb-2">
+      먼저 퀴즈로 도전하고, 90점 이상 달성하면 국립국어원 해설이 열립니다
+    </p>
+    <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+      된소리되기 규칙 알아보기
+    </h1>
+    <p class="mt-2.5 max-w-2xl mx-auto text-sm sm:text-base text-slate-600 leading-relaxed">
+      일상 말소리 속에서 예사소리(ㄱ, ㄷ, ㅂ, ㅅ, ㅈ)가 된소리(ㄲ, ㄸ, ㅃ, ㅆ, ㅉ)로 바뀌는 원리를
+      10문항 퀴즈로 확인하고, 자기 성찰을 기록해 보세요.
+    </p>
+
+    <!-- 현재 점수 및 잠금 해제 상태 요약 바 -->
+    <div class="mt-5 inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2.5 rounded-2xl bg-white/90 border border-slate-200/90 shadow-sm text-xs sm:text-sm">
+      <span class="text-slate-600">
+        최고 점수: <strong id="best-score-badge" class="text-slate-900 font-bold">0점</strong> / 100점
+      </span>
+      <span class="text-slate-300">|</span>
+      <span id="unlock-status-badge" class="font-semibold text-amber-700">
+        🔒 탭 1 잠금 중 (90점 이상 필요)
+      </span>
+    </div>
+  </section>
+
+  <!-- 안내 메시지 박스 (alert 대신 사용하는 부드러운 알림 영역) -->
+  <div id="status-toast" class="hidden max-w-3xl mx-auto px-4 sm:px-6 mb-4">
+    <div id="status-toast-inner" class="px-4 py-3 rounded-2xl text-sm font-medium border flex items-center justify-between gap-3 shadow-sm">
+      <span id="status-toast-text"></span>
+      <button
+        type="button"
+        onclick="hideToast()"
+        class="text-xs underline opacity-80 hover:opacity-100 cursor-pointer"
+      >
+        닫기
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- [3] 메인 콘텐츠 영역                                                  -->
+  <!-- ===================================================================== -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pb-28">
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- [탭 1] 국립국어원 된소리되기 해설 소개 (90점 이상 시 접근 가능)     -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="panel-tab-1" class="hidden fade-in space-y-6">
+      <div class="bg-white/95 rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">
+              TAB 1 · 해설 자료
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+              국립국어원 표준발음법(제23항~제26항) 기반 된소리되기 해설
+            </h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            90점 달성 잠금 해제됨
+          </span>
+        </div>
+
+        <p class="mt-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+          <strong>된소리되기(경음화)</strong>란 음운 환경에 따라 예사소리(ㄱ, ㄷ, ㅂ, ㅅ, ㅈ)가
+          된소리(ㄲ, ㄸ, ㅃ, ㅆ, ㅉ)로 발음되는 현상입니다. 국립국어원 표준발음법에서는 대표적으로
+          다음 네 가지 환경에서 된소리되기가 일어난다고 설명합니다.
+        </p>
+
+        <!-- 4대 규칙 카드 -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 규칙 1: 받침 'ㄱ, ㄷ, ㅂ' 뒤 -->
+          <div class="p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                규칙 1 · 제23항
+              </span>
+              <span class="text-xs text-slate-500">파열음 받침 뒤</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">
+              받침 ‘ㄱ, ㄷ, ㅂ’ 뒤에 연결되는 ‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              앞 음절의 끝소리가 ‘ㄱ, ㄷ, ㅂ’일 때, 뒤에 오는 예사소리가 된소리로 발음됩니다.
+            </p>
+            <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/70 text-xs sm:text-sm text-slate-800 space-y-1">
+              <div>• 국밥 → <strong class="text-blue-700">[국빱]</strong> (받침 ㄱ + ㅂ → ㅃ)</div>
+              <div>• 샛별 → <strong class="text-blue-700">[샫뼐 / 색뼐]</strong> (받침 ㅅ의 대표음 ㄷ + ㅂ → ㅃ)</div>
+              <div>• 깎다 → <strong class="text-blue-700">[깍따]</strong> (겹받침 ㄲ의 대표음 ㄱ + ㄷ → ㄸ)</div>
+            </div>
+          </div>
+
+          <!-- 규칙 2: 어간 받침 'ㄴ, ㅁ' 뒤 -->
+          <div class="p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                규칙 2 · 제24항
+              </span>
+              <span class="text-xs text-slate-500">용언 어간 받침 뒤</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">
+              어간 받침 ‘ㄴ(ㄵ), ㅁ(ㄻ)’ 뒤에 결합되는 ‘ㄱ, ㄷ, ㅅ, ㅈ’
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              동사·형용사 어간 받침 ‘ㄴ, ㅁ’ 뒤에서 어미 첫소리 ‘ㄱ, ㄷ, ㅅ, ㅈ’이 된소리로 발음됩니다.
+              (단, 일부 어간은 예외가 있습니다.)
+            </p>
+            <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/70 text-xs sm:text-sm text-slate-800 space-y-1">
+              <div>• 신다 → <strong class="text-indigo-700">[신따]</strong> (어간 ‘신-’ + 어미 ‘-다’)</div>
+              <div>• 삼다 → <strong class="text-indigo-700">[삼따]</strong> (어간 ‘삼-’ + 어미 ‘-다’)</div>
+              <div>• 얹다 → <strong class="text-indigo-700">[언따]</strong> (겹받침 ㄵ 중 ‘ㄴ’ 발음 + ‘-다’)</div>
+            </div>
+          </div>
+
+          <!-- 규칙 3: 한자어 'ㄹ' 받침 뒤 -->
+          <div class="p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">
+                규칙 3 · 제25항
+              </span>
+              <span class="text-xs text-slate-500">한자어 받침 ‘ㄹ’ 뒤</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">
+              한자어 받침 ‘ㄹ’ 뒤에 연결되는 ‘ㄷ, ㅅ, ㅈ’
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              한자어에서 받침 ‘ㄹ’ 뒤에 ‘ㄷ, ㅅ, ㅈ’이 오면 된소리로 발음합니다.
+              (단, 일부 단어는 된소리로 발음하지 않는 예외가 있습니다.)
+            </p>
+            <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/70 text-xs sm:text-sm text-slate-800 space-y-1">
+              <div>• 발전(發展) → <strong class="text-sky-700">[발쩐]</strong></div>
+              <div>• 갈등(葛藤) → <strong class="text-sky-700">[갈뜽]</strong></div>
+              <div>• 물질(物質) → <strong class="text-sky-700">[물찔]</strong></div>
+            </div>
+          </div>
+
+          <!-- 규칙 4: 관형사형 '-(으)ㄹ' 뒤 -->
+          <div class="p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                규칙 4 · 제26항
+              </span>
+              <span class="text-xs text-slate-500">관형사형 어미 ‘-(으)ㄹ’ 뒤</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">
+              관형사형 어미 ‘-(으)ㄹ’ 뒤에 연결되는 ‘ㄱ, ㄷ, ㅂ, ㅅ, ㅈ’
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              용언의 관형사형 ‘-(으)ㄹ’ 뒤에 오는 예사소리는 된소리로 발음하는 것이 원칙입니다.
+            </p>
+            <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/70 text-xs sm:text-sm text-slate-800 space-y-1">
+              <div>• 할 것을 → <strong class="text-teal-700">[할꺼슬]</strong></div>
+              <div>• 갈 곳 → <strong class="text-teal-700">[갈꼳]</strong></div>
+              <div>• 만날 사람 → <strong class="text-teal-700">[만날싸람]</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 학습 마무리 안내 -->
+        <div class="mt-6 p-4 rounded-2xl bg-blue-50/80 border border-blue-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p class="text-xs sm:text-sm text-blue-950 leading-relaxed">
+            해설을 읽고 나서 <strong>탭 2</strong>에서 자기 성찰 및 감상을 작성해 보세요.
+          </p>
+          <button
+            type="button"
+            onclick="switchTab(2)"
+            class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition cursor-pointer shrink-0"
+          >
+            탭 2로 이동하기 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- [탭 2] 된소리되기 퀴즈(10문항) + 자기 성찰 및 감상                 -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="panel-tab-2" class="fade-in space-y-8">
+
+      <!-- 2-A. 된소리되기 규칙 퀴즈 (10문항 × 10점 = 100점) -->
+      <div class="bg-white/95 rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">
+              TAB 2 · 활동 (2) 규칙 퀴즈
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+              된소리되기 규칙 퀴즈 (총 10문항 · 문항당 10점)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              각 문항을 선택하면 즉시 정오답과 함께 틀린 문항의 <strong>힌트</strong>가 나타납니다.
+              <strong>90점 이상</strong>을 받으면 <strong>탭 1(국립국어원 해설)</strong>이 열립니다!
+            </p>
+          </div>
+
+          <!-- 실시간 진행/점수 카드 -->
+          <div class="bg-slate-50 border border-slate-200/90 rounded-2xl px-4 py-3 text-right shrink-0">
+            <div class="text-xs text-slate-500">현재 채점 점수</div>
+            <div id="current-score-display" class="text-2xl font-extrabold text-slate-900">0점</div>
+            <div id="answered-count-display" class="text-xs text-slate-600 mt-0.5">풀이: 0 / 10문항</div>
+          </div>
+        </div>
+
+        <!-- 10문항 목록이 렌더링되는 영역 -->
+        <div id="quiz-container" class="mt-6 space-y-5"></div>
+
+        <!-- 채점 및 결과 확인 바 -->
+        <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div id="quiz-summary-box" class="text-sm text-slate-700">
+            10문항을 모두 풀고 <strong>채점하기</strong>를 누르거나, 문항별 즉시 피드백을 확인해 보세요.
+          </div>
+          <button
+            type="button"
+            onclick="gradeQuiz()"
+            class="px-6 py-3 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.99] transition shadow-sm cursor-pointer shrink-0"
+          >
+            점수 확정 및 잠금 확인
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-B. 자기 성찰 및 감상 -->
+      <div class="bg-white/95 rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+          TAB 2 · 활동 (3) 자기 성찰 및 감상
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+          자기 성찰 및 학습 감상
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          퀴즈를 풀면서 새롭게 알게 된 된소리되기 규칙이나, 일상생활에서 자주 틀리던 발음 습관을 자유롭게 적어 보세요.
+        </p>
+
+        <form id="reflection-form" onsubmit="handleReflectionSubmit(event)" class="mt-5 space-y-4">
+          <div>
+            <label for="reflection-input" class="block text-sm font-semibold text-slate-800 mb-2">
+              나의 성찰 및 감상 기록
+            </label>
+            <textarea
+              id="reflection-input"
+              rows="4"
+              placeholder="예시: '국밥'이나 '할 것을'처럼 된소리로 발음하는 이유를 규칙으로 정리해 보니 훨씬 명확해졌습니다. 특히 한자어 'ㄹ' 받침 뒤 규칙이 인상적이었습니다."
+              class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <span id="reflection-saved-status" class="text-xs text-slate-500">
+              작성한 내용은 브라우저에 임시 저장됩니다.
+            </span>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition cursor-pointer"
+            >
+              성찰 내용 저장하기
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- [4] 우측 하단 고정 '다시 도전' 버튼                                   -->
+  <!--     - 첫 화면으로 돌아가지 않고 현재 화면에서 퀴즈를 처음부터 다시 풀 수 있음 -->
+  <!-- ===================================================================== -->
+  <div class="fixed bottom-5 right-5 z-40">
+    <button
+      id="retry-quiz-btn"
+      type="button"
+      onclick="retryQuizInPlace()"
+      title="첫 화면으로 돌아가지 않고 퀴즈를 다시 시작합니다."
+      class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-slate-900 border border-slate-300 shadow-lg hover:bg-slate-50 hover:border-slate-400 active:scale-95 transition text-sm font-bold cursor-pointer"
+    >
+      <span aria-hidden="true">🔄</span>
+      <span>다시 도전</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- [5] JavaScript 로직 영역                                              -->
+  <!--     - 학습 활동/퀴즈/탭 잠금 제어와 데이터 기록 준비 로직을 분리 구성 -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * [A] 퀴즈 문항 데이터 (총 10문항, 문항당 10점)
+     * 각 문항에는 정답 번호(answerIndex), 즉시 해설(explanation),
+     * 그리고 틀렸을 때 보여줄 친절한 힌트(hint)가 들어 있습니다.
+     */
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        question: "다음 중 표준 발음이 [국빱]으로 실현되는 단어와 그 규칙의 연결로 알맞은 것은?",
+        options: [
+          "받침 ‘ㄱ’ 뒤의 예사소리 ‘ㅂ’이 된소리로 발음된다.",
+          "한자어 받침 ‘ㄹ’ 뒤의 ‘ㅂ’이 된소리로 발음된다.",
+          "어간 받침 ‘ㅁ’ 뒤의 ‘ㅂ’이 된소리로 발음된다.",
+          "관형사형 어미 ‘-(으)ㄹ’ 뒤의 ‘ㅂ’이 된소리로 발음된다."
+        ],
+        answerIndex: 0,
+        hint: "‘국밥’의 앞 음절 끝소리는 ‘ㄱ’이고, 뒷 음절 첫소리는 ‘ㅂ’입니다. 파열음 받침 뒤 규칙을 떠올려 보세요.",
+        explanation: "앞 음절 받침 ‘ㄱ’ 뒤에 연결되는 예사소리 ‘ㅂ’이 된소리 ‘ㅃ’으로 바뀌어 [국빱]이 됩니다."
+      },
+      {
+        id: 2,
+        question: "어간 받침 ‘ㄴ’ 뒤에 결합되는 어미 첫소리가 된소리로 발음되는 예로 알맞은 것은?",
+        options: [
+          "신다 → [신따]",
+          "보다 → [보따]",
+          "읽다 → [익따]",
+          "먹다 → [먹따]"
+        ],
+        answerIndex: 0,
+        hint: "용언의 기본형에서 어간 끝소리 받침이 ‘ㄴ’인 단어를 찾아보세요.",
+        explanation: "동사 ‘신-’의 받침 ‘ㄴ’ 뒤에 어미 ‘-다’가 결합할 때 된소리 [신따]로 발음합니다."
+      },
+      {
+        id: 3,
+        question: "관형사형 어미 ‘-(으)ㄹ’ 뒤에 연결되는 예사소리가 된소리로 발음되는 경우는?",
+        options: [
+          "만날 사람 → [만날싸람]",
+          "학교 가다 → [학교까다]",
+          "책상 위 → [책상뒤]",
+          "눈이 오다 → [누니오다]"
+        ],
+        answerIndex: 0,
+        hint: "‘만날’에서 ‘-ㄹ’은 뒤의 명사 ‘사람’을 꾸며 주는 관형사형 어미입니다.",
+        explanation: "관형사형 어미 ‘-ㄹ’ 뒤에 오는 ‘ㅅ’이 된소리 ‘ㅆ’으로 발음되어 [만날싸람]이 됩니다."
+      },
+      {
+        id: 4,
+        question: "한자어 받침 ‘ㄹ’ 뒤에 연결되는 ‘ㄷ, ㅅ, ㅈ’이 된소리로 발음되는 예는?",
+        options: [
+          "발전(發展) → [발쩐]",
+          "산책(散策) → [산책]",
+          "교실(敎室) → [교실]",
+          "운동(運動) → [운동]"
+        ],
+        answerIndex: 0,
+        hint: "한자어 음절의 받침이 ‘ㄹ’이고, 그 뒤에 ‘ㄷ, ㅅ, ㅈ’ 중 하나가 오는 단어를 찾아보세요.",
+        explanation: "한자어 ‘발전’에서 받침 ‘ㄹ’ 뒤의 ‘ㅈ’이 된소리 ‘ㅉ’으로 발음되어 [발쩐]이 됩니다."
+      },
+      {
+        id: 5,
+        question: "다음 중 된소리되기가 일어나는 단어의 표기와 발음이 바르게 짝지어진 것은?",
+        options: [
+          "갈 곳 → [갈꼳]",
+          "할 것을 → [할거슬]",
+          "국밥 → [국밥]",
+          "신다 → [신다]"
+        ],
+        answerIndex: 0,
+        hint: "‘갈’의 ‘-ㄹ’은 관형사형 어미입니다. 뒤에 오는 ‘ㄱ’이 어떻게 소리 날까요?",
+        explanation: "관형사형 어미 ‘-ㄹ’ 뒤의 ‘ㄱ’이 된소리 ‘ㄲ’으로 발음되어 [갈꼳]이 됩니다."
+      },
+      {
+        id: 6,
+        question: "겹받침 ‘ㄵ’을 가진 용언 어간 ‘얹-’ 뒤에 ‘-다’가 결합할 때의 표준 발음과 까닭은?",
+        options: [
+          "[언따] — 어간 받침 ‘ㄴ’ 뒤에서 어미 첫소리 ‘ㄷ’이 된소리로 발음된다.",
+          "[얹다] — 받침 변동 없이 예사소리 그대로 발음된다.",
+          "[얼따] — 받침 ‘ㅈ’이 ‘ㄹ’로 바뀌어 발음된다.",
+          "[언타] — 거센소리되기가 일어나 발음된다."
+        ],
+        answerIndex: 0,
+        hint: "‘얹다’의 어간 받침 ‘ㄵ’ 중 실제 발음되는 자음은 무엇인지 생각해 보세요.",
+        explanation: "‘얹다’는 [언따]로 발음되며, 어간 받침 ‘ㄴ’ 뒤에서 어미 첫소리 ‘ㄷ’이 된소리 ‘ㄸ’으로 실현됩니다."
+      },
+      {
+        id: 7,
+        question: "어간 받침 ‘ㅁ’ 뒤에 결합되는 어미 첫소리가 된소리로 발음되는 예는?",
+        options: [
+          "삼다 → [삼따]",
+          "가다 → [가다]",
+          "열다 → [열다]",
+          "사다 → [사다]"
+        ],
+        answerIndex: 0,
+        hint: "어간 끝소리 받침이 ‘ㅁ’인 용언을 찾아보세요.",
+        explanation: "어간 ‘삼-’의 받침 ‘ㅁ’ 뒤에 ‘-다’가 오면 된소리로 발음하여 [삼따]가 됩니다."
+      },
+      {
+        id: 8,
+        question: "다음 중 된소리되기에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "예사소리(ㄱ, ㄷ, ㅂ, ㅅ, ㅈ)가 특정 환경에서 된소리(ㄲ, ㄸ, ㅃ, ㅆ, ㅉ)로 바뀌는 현상이다.",
+          "된소리가 예사소리로 약화되는 현상이다.",
+          "모음끼리 충돌하는 것을 피하기 위해 반모음이 첨가되는 현상이다.",
+          "앞 음절과 뒷 음절의 위치가 바뀌는 현상이다."
+        ],
+        answerIndex: 0,
+        hint: "‘된소리되기’라는 이름 그대로 어떤 소리가 어떤 소리로 ‘되는’ 현상인지 떠올려 보세요.",
+        explanation: "된소리되기는 예사소리가 특정 음운 환경에서 된소리(ㄲ, ㄸ, ㅃ, ㅆ, ㅉ)로 실현되는 음운 변동입니다."
+      },
+      {
+        id: 9,
+        question: "한자어 받침 ‘ㄹ’ 뒤에서 된소리되기가 일어나는 단어는?",
+        options: [
+          "갈등(葛藤) → [갈뜽]",
+          "독서(讀書) → [독서]",
+          "방학(放學) → [방학]",
+          "음악(音樂) → [음악]"
+        ],
+        answerIndex: 0,
+        hint: "‘갈’의 받침 ‘ㄹ’ 뒤에 한자어 ‘등(藤)’의 초성 ‘ㄷ’이 이어집니다.",
+        explanation: "한자어 받침 ‘ㄹ’ 뒤의 ‘ㄷ’이 된소리 ‘ㄸ’으로 발음되어 [갈뜽]이 됩니다."
+      },
+      {
+        id: 10,
+        question: "이 퀴즈에서 탭 1(국립국어원 해설)을 열기 위해 필요한 최소 점수는 몇 점인가요?",
+        options: [
+          "90점 이상 (10문항 중 9문항 이상 정답)",
+          "50점 이상 (10문항 중 5문항 이상 정답)",
+          "60점 이상 (10문항 중 6문항 이상 정답)",
+          "70점 이상 (10문항 중 7문항 이상 정답)"
+        ],
+        answerIndex: 0,
+        hint: "1문항당 10점씩 총 100점 만점이며, 본 수업의 잠금 해제 기준 점수를 떠올려 보세요.",
+        explanation: "본 학습 페이지에서는 10문항(문항당 10점) 중 90점 이상을 획득해야 탭 1에 접근할 수 있습니다."
+      }
+    ];
+
+    const PASS_SCORE = 90;
+    const POINTS_PER_QUESTION = 10;
+
+    /**
+     * [B] 학습 앱 상태 관리 (메모리 상태)
+     * - activeTab: 현재 보이는 탭 (1 또는 2)
+     * - selections: 문항별 사용자가 고른 보기 인덱스 (null이면 미선택)
+     * - bestScore: 현재까지 얻은 최고 점수
+     * - attemptCount: 퀴즈 도전 횟수
+     * - reflectionText: 자기 성찰 입력값
+     */
+    const appState = {
+      activeTab: 2,
+      selections: Array(QUIZ_QUESTIONS.length).fill(null),
+      bestScore: 0,
+      attemptCount: 1,
+      reflectionText: ""
+    };
+
+    /**
+     * [C] 데이터 기록 모듈 (향후 Google 스프레드시트 연동 대비용 분리 영역)
+     * - 현재 단계에서는 외부 서버/스프레드시트로 전송하지 않고,
+     *   향후 전송할 규격(payload)을 안전하게 생성하는 역할만 담당합니다.
+     * - 개인정보(이름, 연락처, 비밀번호 등)나 API 키는 포함하지 않습니다.
+     */
+    const LearningDataRecorder = {
+      buildQuizPayload(score, details) {
+        return {
+          schemaVersion: "1.0",
+          subject: "화법과 언어",
+          topic: "된소리되기 규칙",
+          attemptCount: appState.attemptCount,
+          score: score,
+          maxScore: QUIZ_QUESTIONS.length * POINTS_PER_QUESTION,
+          passed90: score >= PASS_SCORE,
+          itemResults: details,
+          recordedAt: new Date().toISOString()
+        };
+      },
+
+      buildReflectionPayload(text) {
+        return {
+          schemaVersion: "1.0",
+          subject: "화법과 언어",
+          topic: "된소리되기 규칙",
+          reflectionText: text,
+          bestScore: appState.bestScore,
+          recordedAt: new Date().toISOString()
+        };
+      },
+
+      // 향후 스프레드시트 Web App URL 연결 시 이 메서드를 확장할 수 있습니다.
+      prepareForFutureSheetSync(payload) {
+        try {
+          return { ready: true, data: payload };
+        } catch (err) {
+          return { ready: false, error: String(err) };
+        }
+      }
+    };
+
+    /**
+     * 현재 선택한 답안들을 기준으로 점수를 계산합니다.
+     */
+    function calculateScore() {
+      let score = 0;
+      let answered = 0;
+      const details = [];
+
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        const chosen = appState.selections[idx];
+        const isAnswered = chosen !== null;
+        if (isAnswered) answered += 1;
+        const isCorrect = isAnswered && chosen === q.answerIndex;
+        if (isCorrect) score += POINTS_PER_QUESTION;
+
+        details.push({
+          questionId: q.id,
+          selectedIndex: chosen,
+          isCorrect: isCorrect
+        });
+      });
+
+      return { score, answered, details };
+    }
+
+    /**
+     * 탭 1 잠금 여부(90점 이상 달성 여부)를 확인합니다.
+     */
+    function isTab1Unlocked() {
+      return appState.bestScore >= PASS_SCORE;
+    }
+
+    /**
+     * 상단 안내 배너(토스트)를 표시합니다.
+     */
+    function showToast(message, variant = "info") {
+      const toast = document.getElementById("status-toast");
+      const inner = document.getElementById("status-toast-inner");
+      const textEl = document.getElementById("status-toast-text");
+
+      inner.className = "px-4 py-3 rounded-2xl text-sm font-medium border flex items-center justify-between gap-3 shadow-sm";
+
+      if (variant === "error") {
+        inner.classList.add("bg-rose-50", "text-rose-900", "border-rose-200");
+      } else if (variant === "success") {
+        inner.classList.add("bg-emerald-50", "text-emerald-900", "border-emerald-200");
+      } else {
+        inner.classList.add("bg-blue-50", "text-blue-900", "border-blue-200");
+      }
+
+      textEl.textContent = message;
+      toast.classList.remove("hidden");
+    }
+
+    function hideToast() {
+      document.getElementById("status-toast").classList.add("hidden");
+    }
+
+    /**
+     * 탭 버튼 클릭 시 호출되는 함수입니다.
+     * 탭 1은 90점 이상일 때만 진입할 수 있습니다.
+     */
+    function handleTabClick(tabNumber) {
+      if (tabNumber === 1 && !isTab1Unlocked()) {
+        const { score } = calculateScore();
+        const currentHigh = Math.max(appState.bestScore, score);
+        showToast(
+          `탭 1(국립국어원 해설)은 퀴즈에서 90점 이상을 받아야 열립니다. (현재 최고 점수: ${currentHigh}점)`,
+          "error"
+        );
+        return;
+      }
+      switchTab(tabNumber);
+    }
+
+    /**
+     * 실제 탭 화면을 전환하고 탭 버튼 스타일을 갱신합니다.
+     */
+    function switchTab(tabNumber) {
+      if (tabNumber === 1 && !isTab1Unlocked()) {
+        return;
+      }
+      appState.activeTab = tabNumber;
+
+      const panel1 = document.getElementById("panel-tab-1");
+      const panel2 = document.getElementById("panel-tab-2");
+      const btn1 = document.getElementById("tab-btn-1");
+      const btn2 = document.getElementById("tab-btn-2");
+      const lockIcon = document.getElementById("tab1-lock-icon");
+
+      const unlocked = isTab1Unlocked();
+      lockIcon.textContent = unlocked ? "📖" : "🔒";
+
+      // 탭 1 버튼 스타일
+      if (tabNumber === 1) {
+        btn1.className = "group inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all border bg-slate-900 text-white border-slate-900 shadow-sm cursor-pointer";
+      } else if (unlocked) {
+        btn1.className = "group inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all border bg-white text-slate-800 border-slate-300 hover:bg-slate-50 cursor-pointer";
+      } else {
+        btn1.className = "group inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all border bg-slate-100/90 text-slate-400 border-slate-200 cursor-not-allowed";
+      }
+
+      // 탭 2 버튼 스타일
+      if (tabNumber === 2) {
+        btn2.className = "inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all border bg-slate-900 text-white border-slate-900 shadow-sm cursor-pointer";
+      } else {
+        btn2.className = "inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all border bg-white text-slate-800 border-slate-300 hover:bg-slate-50 cursor-pointer";
+      }
+
+      if (tabNumber === 1) {
+        panel1.classList.remove("hidden");
+        panel2.classList.add("hidden");
+      } else {
+        panel1.classList.add("hidden");
+        panel2.classList.remove("hidden");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * 상단 최고 점수 및 잠금 해제 배지를 업데이트합니다.
+     */
+    function updateStatusBadges() {
+      const bestBadge = document.getElementById("best-score-badge");
+      const unlockBadge = document.getElementById("unlock-status-badge");
+      const lockIcon = document.getElementById("tab1-lock-icon");
+
+      bestBadge.textContent = `${appState.bestScore}점`;
+
+      if (isTab1Unlocked()) {
+        unlockBadge.textContent = "🔓 탭 1 잠금 해제됨 (90점 이상 달성!)";
+        unlockBadge.className = "font-semibold text-emerald-700";
+        lockIcon.textContent = "📖";
+      } else {
+        unlockBadge.textContent = `🔒 탭 1 잠금 중 (${PASS_SCORE}점 이상 필요)`;
+        unlockBadge.className = "font-semibold text-amber-700";
+        lockIcon.textContent = "🔒";
+      }
+    }
+
+    /**
+     * 10문항 퀴즈 화면을 렌더링합니다.
+     * 각 문항에서 정답을 고르면 정답 해설을, 오답을 고르면 힌트와 오답 안내를 즉시 표시합니다.
+     */
+    function renderQuiz() {
+      const container = document.getElementById("quiz-container");
+      container.innerHTML = "";
+
+      const { score, answered } = calculateScore();
+      document.getElementById("current-score-display").textContent = `${score}점`;
+      document.getElementById("answered-count-display").textContent = `풀이: ${answered} / ${QUIZ_QUESTIONS.length}문항`;
+
+      QUIZ_QUESTIONS.forEach((q, qIdx) => {
+        const chosen = appState.selections[qIdx];
+        const hasChosen = chosen !== null;
+        const isCorrect = hasChosen && chosen === q.answerIndex;
+
+        const card = document.createElement("div");
+        card.className = "rounded-2xl border p-5 transition " + (
+          !hasChosen
+            ? "bg-slate-50/70 border-slate-200/80"
+            : isCorrect
+              ? "bg-emerald-50/40 border-emerald-200"
+              : "bg-amber-50/40 border-amber-200"
+        );
+
+        // 문항 헤더
+        const header = document.createElement("div");
+        header.className = "flex items-start justify-between gap-3";
+        header.innerHTML = `
+          <div>
+            <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 mb-1.5">
+              문항 ${q.id} · 10점
+            </span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+              ${q.question}
+            </h3>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ${
+            !hasChosen
+              ? "bg-slate-200/70 text-slate-600"
+              : isCorrect
+                ? "bg-emerald-100 text-emerald-800"
+                : "bg-amber-100 text-amber-800"
+          }">
+            ${!hasChosen ? "미응답" : isCorrect ? "정답 (+10점)" : "오답 (힌트 확인)"}
+          </span>
+        `;
+        card.appendChild(header);
+
+        // 선택지 목록
+        const optionsList = document.createElement("div");
+        optionsList.className = "mt-3.5 space-y-2";
+
+        q.options.forEach((optText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSelected = chosen === optIdx;
+
+          let btnStyle = "w-full text-left px-4 py-2.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-3 cursor-pointer ";
+          if (isSelected) {
+            if (optIdx === q.answerIndex) {
+              btnStyle += "bg-emerald-600 text-white border-emerald-600 font-semibold shadow-sm";
+            } else {
+              btnStyle += "bg-rose-600 text-white border-rose-600 font-semibold shadow-sm";
+            }
+          } else {
+            btnStyle += "bg-white text-slate-800 border-slate-200 hover:border-blue-300 hover:bg-blue-50/40";
+          }
+
+          btn.className = btnStyle;
+          btn.innerHTML = `
+            <span class="w-6 h-6 rounded-full border border-current/30 inline-flex items-center justify-center text-xs font-bold shrink-0">
+              ${optIdx + 1}
+            </span>
+            <span class="leading-snug">${optText}</span>
+          `;
+
+          btn.addEventListener("click", () => {
+            appState.selections[qIdx] = optIdx;
+            const latest = calculateScore();
+            if (latest.score > appState.bestScore) {
+              appState.bestScore = latest.score;
+            }
+            updateStatusBadges();
+            renderQuiz();
+          });
+
+          optionsList.appendChild(btn);
+        });
+
+        card.appendChild(optionsList);
+
+        // 선택 후 피드백 영역 (정답 시 해설, 오답 시 힌트 제공)
+        if (hasChosen) {
+          const feedback = document.createElement("div");
+          if (isCorrect) {
+            feedback.className = "mt-3.5 p-3.5 rounded-xl bg-emerald-100/70 border border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed";
+            feedback.innerHTML = `<strong>정답 해설:</strong> ${q.explanation}`;
+          } else {
+            feedback.className = "mt-3.5 p-3.5 rounded-xl bg-amber-100/80 border border-amber-300 text-xs sm:text-sm text-amber-950 leading-relaxed space-y-1";
+            feedback.innerHTML = `
+              <div><strong>💡 힌트:</strong> ${q.hint}</div>
+              <div class="text-xs text-amber-900/90">다른 보기를 눌러 다시 선택해 보세요!</div>
+            `;
+          }
+          card.appendChild(feedback);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    /**
+     * '점수 확정 및 잠금 확인' 버튼 동작
+     */
+    function gradeQuiz() {
+      const { score, answered, details } = calculateScore();
+
+      if (answered < QUIZ_QUESTIONS.length) {
+        showToast(
+          `아직 풀지 않은 문항이 ${QUIZ_QUESTIONS.length - answered}개 있습니다. 10문항을 모두 선택한 뒤 확인해 주세요.`,
+          "error"
+        );
+        return;
+      }
+
+      if (score > appState.bestScore) {
+        appState.bestScore = score;
+      }
+
+      // 향후 스프레드시트 연결을 위한 데이터 구조 생성 (외부 전송 없음)
+      const payload = LearningDataRecorder.buildQuizPayload(score, details);
+      LearningDataRecorder.prepareForFutureSheetSync(payload);
+
+      updateStatusBadges();
+      switchTab(appState.activeTab);
+
+      const summaryBox = document.getElementById("quiz-summary-box");
+
+      if (score >= PASS_SCORE) {
+        summaryBox.innerHTML = `
+          <span class="font-bold text-emerald-700">축하합니다! ${score}점</span>으로 90점 기준을 넘겼습니다.
+          이제 상단의 <strong>탭 1 · 국립국어원 해설</strong>을 클릭해 읽어 보세요!
+        `;
+        showToast(
+          `${score}점 달성! 탭 1(국립국어원 된소리되기 해설) 잠금이 해제되었습니다.`,
+          "success"
+        );
+      } else {
+        summaryBox.innerHTML = `
+          현재 점수는 <span class="font-bold text-amber-700">${score}점</span>입니다.
+          <strong>90점 이상</strong>이 되어야 탭 1이 열립니다. 틀린 문항의 힌트를 참고하거나 우측 하단 <strong>다시 도전</strong>을 눌러 보세요.
+        `;
+        showToast(
+          `${score}점입니다. 90점 이상을 달성하면 탭 1이 열립니다. 오답의 힌트를 확인해 보세요!`,
+          "info"
+        );
+      }
+    }
+
+    /**
+     * 우측 하단 '다시 도전' 버튼 동작
+     * 첫 화면으로 돌아가지 않고, 현재 위치에서 퀴즈 답안과 점수 표시만 초기화하여 다시 풀게 합니다.
+     */
+    function retryQuizInPlace() {
+      appState.selections = Array(QUIZ_QUESTIONS.length).fill(null);
+      appState.attemptCount += 1;
+
+      document.getElementById("quiz-summary-box").innerHTML =
+        `도전 ${appState.attemptCount}회차를 시작했습니다. 10문항을 다시 풀어 보세요! (최고 점수: <strong>${appState.bestScore}점</strong>)`;
+
+      renderQuiz();
+      showToast(
+        `퀴즈를 초기화했습니다 (도전 ${appState.attemptCount}회차). 첫 화면으로 돌아가지 않고 바로 다시 풀 수 있습니다.`,
+        "info"
+      );
+    }
+
+    /**
+     * 자기 성찰 및 감상 저장 처리
+     */
+    function handleReflectionSubmit(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById("reflection-input");
+      const statusEl = document.getElementById("reflection-saved-status");
+      const text = inputEl.value.trim();
+
+      if (!text) {
+        showToast("자기 성찰 및 감상 내용을 한 줄 이상 입력해 주세요.", "error");
+        return;
+      }
+
+      appState.reflectionText = text;
+      const payload = LearningDataRecorder.buildReflectionPayload(text);
+      LearningDataRecorder.prepareForFutureSheetSync(payload);
+
+      statusEl.textContent = "저장 완료 (현재 브라우저 화면에 기록됨 · 외부 전송 없음)";
+      statusEl.className = "text-xs font-semibold text-emerald-700";
+      showToast("자기 성찰 및 감상 내용이 저장되었습니다.", "success");
+    }
+
+    /**
+     * 페이지 로드 시 초기 화면 구성
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        updateStatusBadges();
+        switchTab(2);
+        renderQuiz();
+      } catch (err) {
+        showToast("화면을 불러오는 중 문제가 발생했습니다. 페이지를 새로고침해 주세요.", "error");
+      }
+    });
+  </script>
+</body>
+</html>
